@@ -3,70 +3,111 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>GT3 Drift Duel — Telegram Mini App</title>
+<title>GT3 Drift Duel PRO — Telegram Mini App</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
-  body { background: #0a0b0f; color: #fff; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; overflow: hidden; height: 100vh; width: 100vw; }
+  body { background: #07090e; color: #fff; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; overflow: hidden; height: 100vh; width: 100vw; }
   canvas { display: block; width: 100%; height: 100%; }
-  .screen { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(circle at center, rgba(20,25,38,0.92), rgba(7,8,12,0.98)); z-index: 10; padding: 20px; text-align: center; }
+  .screen { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(circle at top, rgba(24,32,48,0.88), rgba(6,8,13,0.97)); z-index: 10; padding: 14px; text-align: center; overflow-y: auto; }
   .hidden { display: none !important; }
-  h1 { font-size: 28px; font-weight: 900; letter-spacing: 1.5px; text-transform: uppercase; background: linear-gradient(90deg, #ff3b30, #ffcc00); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 6px; }
-  .subtitle { font-size: 13px; color: #8e96aa; margin-bottom: 24px; letter-spacing: 0.5px; }
-  .card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 18px; width: 100%; max-width: 360px; margin-bottom: 14px; backdrop-filter: blur(10px); }
-  .btn { width: 100%; padding: 14px; border: none; border-radius: 12px; font-size: 15px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; cursor: pointer; transition: transform 0.1s, opacity 0.2s; margin-bottom: 10px; }
+  h1 { font-size: 24px; font-weight: 900; letter-spacing: 1.5px; text-transform: uppercase; background: linear-gradient(90deg, #ff3b30, #ffcc00); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 4px; }
+  .subtitle { font-size: 12px; color: #9aa4b8; margin-bottom: 12px; letter-spacing: 0.5px; }
+  .card { background: rgba(18,22,33,0.82); border: 1px solid rgba(255,255,255,0.12); border-radius: 16px; padding: 14px; width: 100%; max-width: 380px; margin-bottom: 10px; backdrop-filter: blur(12px); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+  .btn { width: 100%; padding: 12px; border: none; border-radius: 12px; font-size: 14px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; cursor: pointer; transition: transform 0.1s, opacity 0.2s; margin-bottom: 8px; }
   .btn:active { transform: scale(0.97); }
-  .btn-primary { background: linear-gradient(135deg, #ff3b30, #d92318); color: #fff; box-shadow: 0 6px 20px rgba(255,59,48,0.35); }
-  .btn-secondary { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.18); }
-  .btn-solo { background: linear-gradient(135deg, #007aff, #0051d5); color: #fff; }
-  input { width: 100%; padding: 13px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.5); color: #fff; font-size: 16px; font-weight: 700; text-align: center; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; outline: none; }
-  .code-box { font-size: 26px; font-weight: 900; letter-spacing: 4px; color: #ffcc00; background: rgba(0,0,0,0.6); padding: 12px; border-radius: 10px; border: 1px dashed #ffcc00; margin: 10px 0; cursor: pointer; }
-  .status { font-size: 12px; color: #ffcc00; min-height: 18px; margin-top: 6px; }
+  .btn-primary { background: linear-gradient(135deg, #ff3b30, #c81d11); color: #fff; box-shadow: 0 5px 18px rgba(255,59,48,0.35); }
+  .btn-secondary { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.18); }
+  .btn-solo { background: linear-gradient(135deg, #007aff, #004ec4); color: #fff; }
+  input { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.22); background: rgba(0,0,0,0.55); color: #fff; font-size: 16px; font-weight: 800; text-align: center; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px; outline: none; }
+  .code-box { font-size: 26px; font-weight: 900; letter-spacing: 4px; color: #ffcc00; background: rgba(0,0,0,0.65); padding: 10px; border-radius: 10px; border: 1.5px dashed #ffcc00; margin: 8px 0; cursor: pointer; }
+  .status { font-size: 12px; color: #ffcc00; min-height: 16px; margin-top: 4px; font-weight: 600; }
+
+  /* Car Selector & Tuning */
+  .car-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+  .car-tab { flex: 1; padding: 8px 4px; border-radius: 10px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); font-size: 11px; font-weight: 800; cursor: pointer; color: #aeb6c7; }
+  .car-tab.active { background: rgba(255,59,48,0.22); border-color: #ff3b30; color: #fff; }
+  .color-row { display: flex; justify-content: center; gap: 10px; margin: 8px 0 12px; }
+  .swatch { width: 24px; height: 24px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
+  .swatch.active { border-color: #fff; transform: scale(1.18); box-shadow: 0 0 10px rgba(255,255,255,0.6); }
+  .tune-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 12px; }
+  .tune-label { text-align: left; font-weight: 700; color: #d0d7e5; width: 38%; }
+  .tune-bars { display: flex; gap: 4px; flex: 1; justify-content: center; }
+  .t-bar { height: 8px; flex: 1; border-radius: 3px; background: rgba(255,255,255,0.12); }
+  .t-bar.on { background: linear-gradient(90deg, #ff9500, #ffcc00); box-shadow: 0 0 6px rgba(255,204,0,0.5); }
+  .tune-btn { width: 28px; height: 26px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.12); color: #fff; font-weight: 900; cursor: pointer; }
+
   /* HUD */
   #hud { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
-  .hud-top { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: flex-start; }
-  .hud-pill { background: rgba(10,12,18,0.75); border: 1px solid rgba(255,255,255,0.15); border-radius: 12px; padding: 8px 12px; backdrop-filter: blur(6px); }
-  .hud-label { font-size: 10px; color: #8e96aa; text-transform: uppercase; letter-spacing: 1px; }
-  .hud-val { font-size: 18px; font-weight: 900; font-variant-numeric: tabular-nums; }
-  .drift-banner { position: absolute; top: 75px; left: 50%; transform: translateX(-50%); text-align: center; opacity: 0; transition: opacity 0.15s; }
+  .hud-top { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+  .hud-pill { background: rgba(10,13,20,0.8); border: 1px solid rgba(255,255,255,0.15); border-radius: 12px; padding: 6px 10px; backdrop-filter: blur(8px); }
+  .hud-label { font-size: 9px; color: #8e96aa; text-transform: uppercase; letter-spacing: 0.8px; }
+  .hud-val { font-size: 16px; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .drift-banner { position: absolute; top: 68px; left: 50%; transform: translateX(-50%); text-align: center; opacity: 0; transition: opacity 0.15s; }
   .drift-banner.active { opacity: 1; }
-  .drift-pts { font-size: 26px; font-weight: 900; color: #ffcc00; text-shadow: 0 0 15px rgba(255,204,0,0.8); }
-  .drift-tag { font-size: 11px; font-weight: 800; color: #ff3b30; letter-spacing: 2px; }
-  .countdown { position: absolute; top: 42%; left: 50%; transform: translate(-50%, -50%); font-size: 72px; font-weight: 900; color: #fff; text-shadow: 0 0 30px rgba(255,59,48,0.9); }
-  /* Touch Controls */
-  .controls { position: absolute; bottom: 18px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none; z-index: 6; }
+  .drift-pts { font-size: 24px; font-weight: 900; color: #ffcc00; text-shadow: 0 0 15px rgba(255,204,0,0.9); }
+  .drift-tag { font-size: 10px; font-weight: 800; color: #ff3b30; letter-spacing: 2px; }
+  .countdown { position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%); font-size: 68px; font-weight: 900; color: #fff; text-shadow: 0 0 30px rgba(255,59,48,0.95); }
+
+  /* Controls */
+  .controls { position: absolute; bottom: 16px; left: 14px; right: 14px; display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none; z-index: 6; }
   .ctrl-group { display: flex; gap: 10px; pointer-events: auto; }
-  .ctrl-btn { width: 64px; height: 64px; border-radius: 18px; background: rgba(255,255,255,0.12); border: 1.5px solid rgba(255,255,255,0.25); color: #fff; font-size: 20px; font-weight: 900; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(6px); touch-action: none; }
+  .ctrl-btn { width: 62px; height: 62px; border-radius: 18px; background: rgba(255,255,255,0.12); border: 1.5px solid rgba(255,255,255,0.25); color: #fff; font-size: 20px; font-weight: 900; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(6px); touch-action: none; }
   .ctrl-btn.pressed { background: rgba(255,59,48,0.55); border-color: #ff3b30; transform: scale(0.94); }
-  .ctrl-gas { height: 82px; background: rgba(52,199,89,0.22); border-color: rgba(52,199,89,0.5); }
+  .ctrl-gas { height: 80px; background: rgba(52,199,89,0.22); border-color: rgba(52,199,89,0.55); }
   .ctrl-gas.pressed { background: rgba(52,199,89,0.65); }
-  .ctrl-drift { width: 58px; height: 58px; font-size: 12px; background: rgba(255,204,0,0.2); border-color: rgba(255,204,0,0.5); color: #ffcc00; }
+  .ctrl-drift { width: 58px; height: 58px; font-size: 11px; background: rgba(255,204,0,0.2); border-color: rgba(255,204,0,0.55); color: #ffcc00; }
   .ctrl-drift.pressed { background: rgba(255,204,0,0.65); color: #000; }
-  .color-row { display: flex; justify-content: center; gap: 10px; margin-bottom: 14px; }
-  .swatch { width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
-  .swatch.active { border-color: #fff; transform: scale(1.15); }
 </style>
 </head>
 <body>
 
 <canvas id="gameCanvas"></canvas>
 
-<!-- MENU SCREEN -->
+<!-- MENU & GARAGE SCREEN -->
 <div id="menuScreen" class="screen">
-  <h1>911 GT3 DRIFT DUEL</h1>
-  <div class="subtitle">ОНЛАЙН ДРИФТ-ГОНКА 1 НА 1 НА ТРЕКЕ</div>
+  <h1>GT3 DRIFT DUEL PRO</h1>
+  <div class="subtitle">ГАРАЖ, ТЮНИНГ И ОНЛАЙН-ГОНКА 1 НА 1</div>
 
   <div class="card">
-    <div class="hud-label" style="margin-bottom:8px;">Цвет твоего Porsche 911 GT3</div>
+    <div class="car-tabs" id="carTabs">
+      <div class="car-tab active" data-car="gt3">Porsche 911 GT3</div>
+      <div class="car-tab" data-car="gt3rs">911 GT3 RS</div>
+      <div class="car-tab" data-car="turbo">911 Turbo S</div>
+    </div>
+
     <div class="color-row" id="colorPicker">
       <div class="swatch active" data-color="#ff2a2a" style="background:#ff2a2a;"></div>
       <div class="swatch" data-color="#ffcc00" style="background:#ffcc00;"></div>
       <div class="swatch" data-color="#00e5ff" style="background:#00e5ff;"></div>
       <div class="swatch" data-color="#39ff14" style="background:#39ff14;"></div>
+      <div class="swatch" data-color="#b84dff" style="background:#b84dff;"></div>
       <div class="swatch" data-color="#f5f5f7" style="background:#f5f5f7;"></div>
     </div>
 
+    <!-- TUNING PANEL -->
+    <div class="tune-row">
+      <div class="tune-label">Двигатель</div>
+      <button class="tune-btn" data-stat="engine" data-dir="-1">-</button>
+      <div class="tune-bars" id="bars-engine"></div>
+      <button class="tune-btn" data-stat="engine" data-dir="1">+</button>
+    </div>
+    <div class="tune-row">
+      <div class="tune-label">Дрифт-выворот</div>
+      <button class="tune-btn" data-stat="drift" data-dir="-1">-</button>
+      <div class="tune-bars" id="bars-drift"></div>
+      <button class="tune-btn" data-stat="drift" data-dir="1">+</button>
+    </div>
+    <div class="tune-row" style="margin-bottom:4px;">
+      <div class="tune-label">Нитро / Разгон</div>
+      <button class="tune-btn" data-stat="nitro" data-dir="-1">-</button>
+      <div class="tune-bars" id="bars-nitro"></div>
+      <button class="tune-btn" data-stat="nitro" data-dir="1">+</button>
+    </div>
+  </div>
+
+  <div class="card" style="padding:12px;">
     <button class="btn btn-primary" id="btnCreateRoom">Создать комнату 1v1</button>
     <div style="display:flex; gap:8px;">
       <input type="text" id="joinCodeInput" maxlength="5" placeholder="КОД">
@@ -80,22 +121,22 @@
 <!-- LOBBY SCREEN -->
 <div id="lobbyScreen" class="screen hidden">
   <h1>ЛИЧНАЯ КОМНАТА</h1>
-  <div class="subtitle">Отправь код другу для входа в заезд</div>
+  <div class="subtitle">Передай код сопернику для старта дуэли</div>
   <div class="card">
-    <div class="hud-label">Код комнаты (нажми, чтобы скопировать)</div>
+    <div class="hud-label">Код комнаты (нажми для копирования)</div>
     <div class="code-box" id="roomCodeDisplay">-----</div>
     <button class="btn btn-secondary" id="btnShareTg">Пригласить в Telegram</button>
-    <div class="status" id="lobbyStatus">Ожидание второго пилота...</div>
+    <div class="status" id="lobbyStatus">Подключение к серверу...</div>
   </div>
-  <button class="btn btn-secondary" id="btnBackMenu" style="max-width:360px;">Выйти</button>
+  <button class="btn btn-secondary" id="btnBackMenu" style="max-width:380px;">Отмена</button>
 </div>
 
 <!-- FINISH SCREEN -->
 <div id="finishScreen" class="screen hidden">
   <h1 id="finishTitle">ФИНИШ!</h1>
-  <div class="subtitle" id="finishSub">Результаты заезда (3 круга)</div>
+  <div class="subtitle">Итоги заезда (3 круга)</div>
   <div class="card" id="finishStats" style="text-align:left; font-size:14px; line-height:1.8;"></div>
-  <button class="btn btn-primary" id="btnRestart" style="max-width:360px;">В главное меню</button>
+  <button class="btn btn-primary" id="btnRestart" style="max-width:380px;">В гараж</button>
 </div>
 
 <!-- HUD -->
@@ -109,8 +150,12 @@
       <div class="hud-label">Время</div>
       <div class="hud-val" id="hudTime">00:00.0</div>
     </div>
+    <div class="hud-pill" style="text-align:center;">
+      <div class="hud-label">КМ/Ч</div>
+      <div class="hud-val" style="color:#00e5ff;" id="hudSpeed">0</div>
+    </div>
     <div class="hud-pill" style="text-align:right;">
-      <div class="hud-label">Дрифт очки</div>
+      <div class="hud-label">Дрифт</div>
       <div class="hud-val" style="color:#ffcc00;" id="hudTotalDrift">0</div>
     </div>
   </div>
@@ -148,9 +193,8 @@ function resize() {
 window.addEventListener('resize', resize);
 resize();
 
-// --- AUDIO SYNTHESIZER (ENGINE & TIRE SCREECH) ---
-let audioCtx = null;
-let engineOsc = null, engineGain = null, screechGain = null;
+// --- AUDIO ENGINE ---
+let audioCtx = null, engineOsc = null, engineGain = null, screechGain = null;
 function initAudio() {
   if (audioCtx) return;
   const AC = window.AudioContext || window.webkitAudioContext;
@@ -161,86 +205,169 @@ function initAudio() {
   engineOsc.frequency.value = 65;
   const filter = audioCtx.createBiquadFilter();
   filter.type = 'lowpass';
-  filter.frequency.value = 380;
+  filter.frequency.value = 420;
   engineGain = audioCtx.createGain();
-  engineGain.gain.value = 0.04;
+  engineGain.gain.value = 0.03;
   engineOsc.connect(filter);
   filter.connect(engineGain);
   engineGain.connect(audioCtx.destination);
   engineOsc.start();
 
-  // Tire screech white noise
-  const bufferSize = audioCtx.sampleRate * 2;
-  const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-  const output = noiseBuffer.getChannelData(0);
-  for (let i = 0; i < bufferSize; i++) output[i] = Math.random() * 2 - 1;
+  const bufSize = audioCtx.sampleRate * 2;
+  const noiseBuf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+  const out = noiseBuf.getChannelData(0);
+  for (let i = 0; i < bufSize; i++) out[i] = Math.random() * 2 - 1;
   const whiteNoise = audioCtx.createBufferSource();
-  whiteNoise.buffer = noiseBuffer;
+  whiteNoise.buffer = noiseBuf;
   whiteNoise.loop = true;
-  const bandpass = audioCtx.createBiquadFilter();
-  bandpass.type = 'bandpass';
-  bandpass.frequency.value = 1400;
-  bandpass.Q.value = 6;
+  const bp = audioCtx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.value = 1450;
+  bp.Q.value = 6;
   screechGain = audioCtx.createGain();
   screechGain.gain.value = 0;
-  whiteNoise.connect(bandpass);
-  bandpass.connect(screechGain);
+  whiteNoise.connect(bp);
+  bp.connect(screechGain);
   screechGain.connect(audioCtx.destination);
   whiteNoise.start();
 }
 
 function updateAudio(speed, isDrifting) {
   if (!audioCtx) return;
-  const rpmFreq = 55 + Math.min(speed / 12, 1) * 165;
-  engineOsc.frequency.setTargetAtTime(rpmFreq, audioCtx.currentTime, 0.05);
+  const rpm = 58 + Math.min(speed / 1100, 1) * 185;
+  engineOsc.frequency.setTargetAtTime(rpm, audioCtx.currentTime, 0.05);
   engineGain.gain.setTargetAtTime(gameState === 'racing' ? 0.055 : 0.01, audioCtx.currentTime, 0.08);
   screechGain.gain.setTargetAtTime((gameState === 'racing' && isDrifting) ? 0.045 : 0, audioCtx.currentTime, 0.05);
 }
 
-// --- TRACK DEFINITION (CLOSED SPLINE LOOP) ---
-const trackPoints = [
-  {x: 0, y: -700},
-  {x: 850, y: -700},
-  {x: 1350, y: -350},
-  {x: 1200, y: 250},
-  {x: 650, y: 400},
-  {x: 850, y: 950},
-  {x: 350, y: 1350},
-  {x: -450, y: 1200},
-  {x: -600, y: 650},
-  {x: -1150, y: 550},
-  {x: -1350, y: -150},
-  {x: -850, y: -680}
+// --- CAR MODELS & TUNING ---
+const CAR_SPECS = {
+  gt3:   { name: 'Porsche 911 GT3',    baseSpeed: 960,  baseAccel: 710, baseTurn: 2.75, wing: 'swan' },
+  gt3rs: { name: 'Porsche 911 GT3 RS', baseSpeed: 1010, baseAccel: 750, baseTurn: 3.05, wing: 'drs' },
+  turbo: { name: 'Porsche 911 Turbo S',baseSpeed: 1060, baseAccel: 830, baseTurn: 2.55, wing: 'duck' }
+};
+
+let selectedCar = 'gt3';
+let myColor = '#ff2a2a';
+let tuning = { engine: 3, drift: 3, nitro: 3 }; // levels 1..5
+
+function renderTuningBars() {
+  ['engine', 'drift', 'nitro'].forEach(stat => {
+    const container = document.getElementById('bars-' + stat);
+    container.innerHTML = '';
+    for (let i = 1; i <= 5; i++) {
+      const b = document.createElement('div');
+      b.className = 't-bar' + (i <= tuning[stat] ? ' on' : '');
+      container.appendChild(b);
+    }
+  });
+}
+renderTuningBars();
+
+document.querySelectorAll('.tune-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const stat = btn.dataset.stat;
+    const dir = parseInt(btn.dataset.dir, 10);
+    tuning[stat] = Math.max(1, Math.min(5, tuning[stat] + dir));
+    renderTuningBars();
+  });
+});
+
+document.querySelectorAll('.car-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.car-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    selectedCar = tab.dataset.car;
+  });
+});
+
+document.querySelectorAll('.swatch').forEach(sw => {
+  sw.addEventListener('click', () => {
+    document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+    sw.classList.add('active');
+    myColor = sw.dataset.color;
+  });
+});
+
+// --- SMOOTH CLOSED TRACK SPLINE & SOLID CURBS ---
+const rawControlPoints = [
+  {x: 0, y: -760},
+  {x: 920, y: -760},
+  {x: 1460, y: -360},
+  {x: 1320, y: 280},
+  {x: 720, y: 440},
+  {x: 920, y: 1040},
+  {x: 360, y: 1460},
+  {x: -500, y: 1300},
+  {x: -660, y: 700},
+  {x: -1240, y: 580},
+  {x: -1460, y: -160},
+  {x: -920, y: -740}
 ];
-const TRACK_WIDTH = 230;
+
+// Subdivide spline for ultra-smooth curves and exact collision normal
+function buildSmoothTrack(pts, subdivisions = 14) {
+  const res = [];
+  const n = pts.length;
+  for (let i = 0; i < n; i++) {
+    const p0 = pts[(i - 1 + n) % n];
+    const p1 = pts[i];
+    const p2 = pts[(i + 1) % n];
+    const p3 = pts[(i + 2) % n];
+    for (let s = 0; s < subdivisions; s++) {
+      const t = s / subdivisions;
+      const t2 = t * t, t3 = t2 * t;
+      const x = 0.5 * ((2 * p1.x) + (-p0.x + p2.x) * t + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3);
+      const y = 0.5 * ((2 * p1.y) + (-p0.y + p2.y) * t + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 + (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3);
+      res.push({x, y});
+    }
+  }
+  return res;
+}
+
+const trackPoints = buildSmoothTrack(rawControlPoints, 14);
+const TRACK_HALF_WIDTH = 122; // Road half-width
+const BARRIER_LIMIT = TRACK_HALF_WIDTH - 14; // Hard curb collision boundary
 const TOTAL_LAPS = 3;
 
+// Trackside stadium floodlights & trees
+const scenery = [];
+for (let i = 0; i < trackPoints.length; i += 8) {
+  const p = trackPoints[i];
+  const next = trackPoints[(i + 1) % trackPoints.length];
+  const ang = Math.atan2(next.y - p.y, next.x - p.x) + Math.PI / 2;
+  const side = (i % 16 === 0) ? 1 : -1;
+  scenery.push({
+    x: p.x + Math.cos(ang) * (TRACK_HALF_WIDTH + 68) * side,
+    y: p.y + Math.sin(ang) * (TRACK_HALF_WIDTH + 68) * side,
+    type: i % 24 === 0 ? 'light' : 'tree'
+  });
+}
+
 // --- GAME STATE ---
-let gameState = 'menu'; // menu, lobby, countdown, racing, finished
+let gameState = 'menu';
 let isMultiplayer = false;
 let isHost = false;
 let peer = null, conn = null;
-let myColor = '#ff2a2a';
 let raceStartTime = 0;
-let myFinishTime = 0;
-let oppFinishTime = 0;
 
-function createCar(x, y, angle, color, name) {
+function createCar(x, y, angle, color, model, tune) {
   return {
     x, y, vx: 0, vy: 0, angle,
-    color, name,
-    lap: 1, nextCp: 1,
+    color, model: model || 'gt3',
+    tune: tune || { engine: 3, drift: 3, nitro: 3 },
+    lap: 1, nextCp: 14,
     driftScore: 0, liveDrift: 0,
     isDrifting: false, finished: false, finishTime: 0,
-    steerInput: 0
+    steerInput: 0, sparkTimer: 0
   };
 }
 
-let player = createCar(0, -700, 0, myColor, 'Ты');
+let player = createCar(0, -760, 0, myColor, selectedCar, tuning);
 let opponent = null;
-
 let skidMarks = [];
 let particles = [];
+let sparks = [];
 
 // --- CONTROLS ---
 const keys = { up: false, down: false, left: false, right: false };
@@ -272,16 +399,18 @@ bindTouch('btnRight', 'right');
 bindTouch('btnGas', 'up');
 bindTouch('btnBrake', 'down');
 
-// Color Picker
-document.querySelectorAll('.swatch').forEach(sw => {
-  sw.addEventListener('click', () => {
-    document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
-    sw.classList.add('active');
-    myColor = sw.dataset.color;
-  });
-});
+// --- ROBUST MULTIPLAYER (PEERJS WITH STUN SERVERS & HANDSHAKE) ---
+const PEER_CONFIG = {
+  debug: 1,
+  config: {
+    iceServers: [
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'stun:stun1.l.google.com:19302' },
+      { urls: 'stun:global.stun.twilio.com:3478' }
+    ]
+  }
+};
 
-// --- MULTIPLAYER (PEERJS P2P ROOMS) ---
 function genRoomCode() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let res = '';
@@ -292,14 +421,15 @@ function genRoomCode() {
 function setupConnection(connection) {
   conn = connection;
   conn.on('data', data => {
+    if (!data || !data.type) return;
     if (data.type === 'hello') {
-      opponent = createCar(0, -660, 0, data.color, 'Соперник');
+      opponent = createCar(0, -725, 0, data.color, data.model, data.tune);
       if (isHost) {
-        conn.send({ type: 'start', hostColor: myColor });
+        conn.send({ type: 'start', hostColor: myColor, hostModel: selectedCar });
         startRace(true);
       }
     } else if (data.type === 'start') {
-      opponent = createCar(0, -730, 0, data.hostColor, 'Соперник');
+      opponent = createCar(0, -795, 0, data.hostColor, data.hostModel, null);
       startRace(false);
     } else if (data.type === 'state' && opponent) {
       opponent.x = data.x;
@@ -319,7 +449,7 @@ function setupConnection(connection) {
     if (gameState === 'racing') {
       document.getElementById('hud').classList.add('hidden');
       showScreen('menuScreen');
-      document.getElementById('menuStatus').textContent = 'Соперник отключился';
+      document.getElementById('menuStatus').textContent = 'Соперник покинул комнату';
     }
   });
 }
@@ -327,22 +457,25 @@ function setupConnection(connection) {
 document.getElementById('btnCreateRoom').addEventListener('click', () => {
   initAudio();
   const code = genRoomCode();
-  const peerId = 'gt3-duel-' + code;
+  const peerId = 'porsche911-room-' + code;
   document.getElementById('menuStatus').textContent = 'Создание комнаты...';
-  if (peer) peer.destroy();
-  peer = new Peer(peerId);
+  if (peer) { try { peer.destroy(); } catch(e){} }
+
+  peer = new Peer(peerId, PEER_CONFIG);
   peer.on('open', () => {
     isHost = true;
     isMultiplayer = true;
+    document.getElementById('menuStatus').textContent = '';
     document.getElementById('roomCodeDisplay').textContent = code;
     document.getElementById('lobbyStatus').textContent = 'Ожидание второго пилота...';
     showScreen('lobbyScreen');
   });
   peer.on('connection', c => {
-    setupConnection(c);
+    document.getElementById('lobbyStatus').textContent = 'Пилот подключается...';
+    c.on('open', () => setupConnection(c));
   });
   peer.on('error', err => {
-    document.getElementById('menuStatus').textContent = 'Ошибка сети: ' + err.type;
+    document.getElementById('menuStatus').textContent = 'Ошибка соединения (' + err.type + '). Попробуйте ещё раз.';
   });
 });
 
@@ -350,23 +483,38 @@ document.getElementById('btnJoinRoom').addEventListener('click', () => {
   initAudio();
   const code = document.getElementById('joinCodeInput').value.trim().toUpperCase();
   if (code.length < 4) {
-    document.getElementById('menuStatus').textContent = 'Введите код комнаты';
+    document.getElementById('menuStatus').textContent = 'Введите 5-значный код комнаты';
     return;
   }
-  document.getElementById('menuStatus').textContent = 'Подключение к ' + code + '...';
-  if (peer) peer.destroy();
-  peer = new Peer();
+  document.getElementById('menuStatus').textContent = 'Поиск комнаты ' + code + '...';
+  if (peer) { try { peer.destroy(); } catch(e){} }
+
+  peer = new Peer(PEER_CONFIG);
+  let connected = false;
+  const timeout = setTimeout(() => {
+    if (!connected) {
+      document.getElementById('menuStatus').textContent = 'Таймаут: комната не найдена или закрыта';
+    }
+  }, 9000);
+
   peer.on('open', () => {
     isHost = false;
     isMultiplayer = true;
-    const c = peer.connect('gt3-duel-' + code);
+    const c = peer.connect('porsche911-room-' + code, { reliable: true });
     c.on('open', () => {
+      connected = true;
+      clearTimeout(timeout);
       setupConnection(c);
-      c.send({ type: 'hello', color: myColor });
+      c.send({ type: 'hello', color: myColor, model: selectedCar, tune: tuning });
     });
     c.on('error', () => {
-      document.getElementById('menuStatus').textContent = 'Комната не найдена';
+      clearTimeout(timeout);
+      document.getElementById('menuStatus').textContent = 'Не удалось подключиться к комнате';
     });
+  });
+  peer.on('error', err => {
+    clearTimeout(timeout);
+    document.getElementById('menuStatus').textContent = 'Комната ' + code + ' не найдена';
   });
 });
 
@@ -378,17 +526,17 @@ document.getElementById('roomCodeDisplay').addEventListener('click', () => {
 
 document.getElementById('btnShareTg').addEventListener('click', () => {
   const code = document.getElementById('roomCodeDisplay').textContent;
-  const text = `Го со мной в дрифт-дуэль на Porsche 911 GT3! Код комнаты: ${code}`;
+  const text = `Заходи в Porsche 911 GT3 Drift Duel! Код личной комнаты: ${code}`;
   if (tg && tg.openTelegramLink) {
     tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(window.location.href)}&text=${encodeURIComponent(text)}`);
   } else {
     navigator.clipboard && navigator.clipboard.writeText(text);
-    document.getElementById('lobbyStatus').textContent = 'Приглашение скопировано в буфер!';
+    document.getElementById('lobbyStatus').textContent = 'Текст приглашения скопирован!';
   }
 });
 
 document.getElementById('btnBackMenu').addEventListener('click', () => {
-  if (peer) peer.destroy();
+  if (peer) { try { peer.destroy(); } catch(e){} }
   showScreen('menuScreen');
 });
 
@@ -400,7 +548,7 @@ document.getElementById('btnSolo').addEventListener('click', () => {
 });
 
 document.getElementById('btnRestart').addEventListener('click', () => {
-  if (peer) peer.destroy();
+  if (peer) { try { peer.destroy(); } catch(e){} }
   showScreen('menuScreen');
 });
 
@@ -409,17 +557,18 @@ function showScreen(id) {
   if (id) document.getElementById(id).classList.remove('hidden');
 }
 
-// --- RACE START & COUNTDOWN ---
+// --- START RACE ---
 function startRace(asHost) {
   showScreen(null);
   document.getElementById('hud').classList.remove('hidden');
   skidMarks = [];
   particles = [];
-  const startY = asHost ? -735 : -665;
-  player = createCar(0, startY, 0, myColor, 'Ты');
+  sparks = [];
+  const startY = asHost ? -795 : -725;
+  player = createCar(0, startY, 0, myColor, selectedCar, {...tuning});
   if (opponent) {
     opponent.x = 0;
-    opponent.y = asHost ? -665 : -735;
+    opponent.y = asHost ? -725 : -795;
     opponent.angle = 0;
     opponent.lap = 1;
     opponent.driftScore = 0;
@@ -428,6 +577,7 @@ function startRace(asHost) {
 
   gameState = 'countdown';
   const cdEl = document.getElementById('countdownText');
+  cdEl.style.fontSize = '68px';
   cdEl.classList.remove('hidden');
   let count = 3;
   cdEl.textContent = count;
@@ -443,32 +593,73 @@ function startRace(asHost) {
       cdEl.classList.add('hidden');
       clearInterval(timer);
     }
-  }, 850);
+  }, 800);
 }
 
-// --- TRACK GEOMETRY HELPERS ---
-function distToSegment(px, py, x1, y1, x2, y2) {
-  const l2 = (x2 - x1) ** 2 + (y2 - y1) ** 2;
-  if (l2 === 0) return Math.hypot(px - x1, py - y1);
-  let t = ((px - x1) * (x2 - x1) + (py - y1) * (y2 - y1)) / l2;
-  t = Math.max(0, Math.min(1, t));
-  return Math.hypot(px - (x1 + t * (x2 - x1)), py - (y1 + t * (y2 - y1)));
-}
-
-function getTrackDistance(px, py) {
+// --- CLOSEST POINT ON TRACK & SOLID CURB COLLISION ---
+function getClosestTrackInfo(px, py) {
   let minD = Infinity;
+  let bestX = px, bestY = py, bestIdx = 0;
   for (let i = 0; i < trackPoints.length; i++) {
     const p1 = trackPoints[i];
     const p2 = trackPoints[(i + 1) % trackPoints.length];
-    const d = distToSegment(px, py, p1.x, p1.y, p2.x, p2.y);
-    if (d < minD) minD = d;
+    const dx = p2.x - p1.x;
+    const dy = p2.y - p1.y;
+    const l2 = dx * dx + dy * dy;
+    let t = l2 === 0 ? 0 : ((px - p1.x) * dx + (py - p1.y) * dy) / l2;
+    t = Math.max(0, Math.min(1, t));
+    const cx = p1.x + t * dx;
+    const cy = p1.y + t * dy;
+    const d = Math.hypot(px - cx, py - cy);
+    if (d < minD) {
+      minD = d;
+      bestX = cx;
+      bestY = cy;
+      bestIdx = i;
+    }
   }
-  return minD;
+  return { dist: minD, cx: bestX, cy: bestY, idx: bestIdx };
 }
 
-// --- PHYSICS & DRIFT SIMULATION ---
+function resolveCurbBarrier(car) {
+  const info = getClosestTrackInfo(car.x, car.y);
+  if (info.dist > BARRIER_LIMIT) {
+    // Push car strictly back inside curb boundary
+    const nx = (car.x - info.cx) / info.dist;
+    const ny = (car.y - info.cy) / info.dist;
+    car.x = info.cx + nx * BARRIER_LIMIT;
+    car.y = info.cy + ny * BARRIER_LIMIT;
+
+    // Slide velocity along the curb wall & dampen outward impact
+    const vn = car.vx * nx + car.vy * ny;
+    if (vn > 0) {
+      car.vx -= nx * vn * 1.25;
+      car.vy -= ny * vn * 1.25;
+      car.vx *= 0.92;
+      car.vy *= 0.92;
+      // Spawn metallic curb sparks
+      for (let i = 0; i < 4; i++) {
+        sparks.push({
+          x: car.x + nx * 12,
+          y: car.y + ny * 12,
+          vx: (Math.random() - 0.5) * 180 - nx * 60,
+          vy: (Math.random() - 0.5) * 180 - ny * 60,
+          life: 0.25 + Math.random() * 0.2
+        });
+      }
+    }
+  }
+  return info.idx;
+}
+
+// --- PHYSICS & DRIFT ---
 function updateCarPhysics(car, dt) {
   if (gameState !== 'racing' || car.finished) return;
+
+  const spec = CAR_SPECS[car.model] || CAR_SPECS.gt3;
+  const maxSpeed = spec.baseSpeed + (car.tune.engine - 3) * 45;
+  const accel = spec.baseAccel + (car.tune.nitro - 3) * 55;
+  const turnBonus = (car.tune.drift - 3) * 0.22;
 
   const forwardX = Math.cos(car.angle);
   const forwardY = Math.sin(car.angle);
@@ -478,37 +669,28 @@ function updateCarPhysics(car, dt) {
   let forwardSpeed = car.vx * forwardX + car.vy * forwardY;
   let lateralSpeed = car.vx * rightX + car.vy * rightY;
 
-  const accel = 720;
-  const maxSpeed = 980;
-  const offTrack = getTrackDistance(car.x, car.y) > TRACK_WIDTH * 0.52;
-  const surfaceMult = offTrack ? 0.62 : 1.0;
-
   if (keys.up) {
-    forwardSpeed += accel * surfaceMult * dt;
+    forwardSpeed += accel * dt;
   } else {
     forwardSpeed *= Math.pow(0.45, dt);
   }
 
   if (keys.down) {
-    // Handbrake / Drift initiation
-    if (forwardSpeed > 180) {
-      forwardSpeed -= 420 * dt;
-    } else {
-      forwardSpeed -= 350 * dt;
-    }
+    if (forwardSpeed > 180) forwardSpeed -= 440 * dt;
+    else forwardSpeed -= 340 * dt;
   }
 
-  forwardSpeed = Math.max(-240, Math.min(maxSpeed * surfaceMult, forwardSpeed));
+  forwardSpeed = Math.max(-240, Math.min(maxSpeed, forwardSpeed));
 
-  // Steering
   const steerTarget = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
-  car.steerInput += (steerTarget - car.steerInput) * Math.min(1, dt * 12);
-  const speedFactor = Math.min(1, Math.abs(forwardSpeed) / 160);
-  const turnRate = (keys.down ? 3.4 : 2.65) * speedFactor * (forwardSpeed >= -10 ? 1 : -1);
+  car.steerInput += (steerTarget - car.steerInput) * Math.min(1, dt * 13);
+  const speedFactor = Math.min(1, Math.abs(forwardSpeed) / 150);
+  const turnRate = ((keys.down ? 3.55 : spec.baseTurn) + turnBonus) * speedFactor * (forwardSpeed >= -10 ? 1 : -1);
   car.angle += car.steerInput * turnRate * dt;
 
-  // Lateral grip (lower grip when braking/drifting -> smooth 911 GT3 oversteer)
-  const grip = keys.down ? 1.85 : (Math.abs(lateralSpeed) > 130 ? 2.7 : 5.6);
+  // Drift grip tuned by drift upgrade
+  const driftGrip = Math.max(1.4, 2.0 - (car.tune.drift - 3) * 0.14);
+  const grip = keys.down ? driftGrip : (Math.abs(lateralSpeed) > 130 ? 2.75 : 5.8);
   lateralSpeed *= Math.exp(-grip * dt);
 
   car.vx = forwardX * forwardSpeed + rightX * lateralSpeed;
@@ -517,11 +699,14 @@ function updateCarPhysics(car, dt) {
   car.x += car.vx * dt;
   car.y += car.vy * dt;
 
-  // Drift detection & scoring
+  // Enforce solid curb walls
+  const trackIdx = resolveCurbBarrier(car);
+
+  // Drift detection & smoke
   const slipAngle = Math.abs(lateralSpeed);
-  if (slipAngle > 115 && Math.abs(forwardSpeed) > 220 && !offTrack) {
+  if (slipAngle > 110 && Math.abs(forwardSpeed) > 210) {
     car.isDrifting = true;
-    car.liveDrift += Math.round(slipAngle * dt * 1.4);
+    car.liveDrift += Math.round(slipAngle * dt * 1.5);
     spawnTireEffects(car);
   } else {
     if (car.isDrifting && car.liveDrift > 0) {
@@ -531,10 +716,13 @@ function updateCarPhysics(car, dt) {
     car.isDrifting = false;
   }
 
-  // Checkpoints & Laps
-  const cp = trackPoints[car.nextCp];
-  if (Math.hypot(car.x - cp.x, car.y - cp.y) < TRACK_WIDTH * 0.85) {
-    if (car.nextCp === 0) {
+  // Lap progress via track spline index
+  const totalPts = trackPoints.length;
+  const diff = (trackIdx - car.nextCp + totalPts) % totalPts;
+  if (diff < 22) {
+    const prevCp = car.nextCp;
+    car.nextCp = (trackIdx + 14) % totalPts;
+    if (prevCp > totalPts - 25 && car.nextCp < 25) {
       if (car.lap >= TOTAL_LAPS) {
         car.finished = true;
         car.driftScore += car.liveDrift;
@@ -543,10 +731,7 @@ function updateCarPhysics(car, dt) {
         handleLocalFinish();
       } else {
         car.lap++;
-        car.nextCp = 1;
       }
-    } else {
-      car.nextCp = (car.nextCp + 1) % trackPoints.length;
     }
   }
 
@@ -555,19 +740,18 @@ function updateCarPhysics(car, dt) {
 
 function spawnTireEffects(car) {
   const cos = Math.cos(car.angle), sin = Math.sin(car.angle);
-  const rearOffsets = [{x: -22, y: -11}, {x: -22, y: 11}];
-  rearOffsets.forEach(o => {
+  [{x: -22, y: -11}, {x: -22, y: 11}].forEach(o => {
     const wx = car.x + o.x * cos - o.y * sin;
     const wy = car.y + o.x * sin + o.y * cos;
     skidMarks.push({ x: wx, y: wy, alpha: 0.55 });
-    if (skidMarks.length > 550) skidMarks.shift();
+    if (skidMarks.length > 600) skidMarks.shift();
 
-    if (Math.random() < 0.65) {
+    if (Math.random() < 0.7) {
       particles.push({
         x: wx, y: wy,
         vx: (Math.random() - 0.5) * 45,
         vy: (Math.random() - 0.5) * 45,
-        r: 6 + Math.random() * 6,
+        r: 6 + Math.random() * 7,
         alpha: 0.45
       });
     }
@@ -581,6 +765,7 @@ function handleLocalFinish() {
     document.getElementById('hud').classList.add('hidden');
     document.getElementById('finishTitle').textContent = 'ФИНИШ!';
     document.getElementById('finishStats').innerHTML = `
+      <div>🏎 Автомобиль: <b>${CAR_SPECS[player.model].name}</b></div>
       <div>⏱ Время 3 кругов: <b>${player.finishTime.toFixed(2)} сек</b></div>
       <div>🔥 Очки дрифта: <b style="color:#ffcc00;">${player.driftScore}</b></div>
     `;
@@ -604,49 +789,61 @@ function checkMultiplayerFinish() {
     `;
     showScreen('finishScreen');
   } else if (player.finished && !opponent.finished) {
-    document.getElementById('countdownText').classList.remove('hidden');
-    document.getElementById('countdownText').style.fontSize = '24px';
-    document.getElementById('countdownText').textContent = 'ФИНИШ! Ждём соперника...';
+    const cd = document.getElementById('countdownText');
+    cd.classList.remove('hidden');
+    cd.style.fontSize = '22px';
+    cd.textContent = 'ФИНИШ! Ожидание соперника...';
   }
 }
 
-// --- RENDERING (TRACK, LIGHTING, PORSCHE 911 GT3) ---
+// --- HIGH-DETAIL RENDERING ---
 function drawTrack() {
-  // Asphalt base
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
-  // Red/White Curbs (Outer border)
+  // Outer Grass Runoff Glow & Concrete Barrier Wall
   ctx.beginPath();
   trackPoints.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
   ctx.closePath();
-  ctx.strokeStyle = '#d92318';
-  ctx.lineWidth = TRACK_WIDTH + 22;
+
+  // Outer Concrete Guardrail Shadow
+  ctx.strokeStyle = '#07080c';
+  ctx.lineWidth = TRACK_HALF_WIDTH * 2 + 38;
   ctx.stroke();
 
-  ctx.setLineDash([36, 36]);
-  ctx.strokeStyle = '#f2f2f7';
-  ctx.lineWidth = TRACK_WIDTH + 22;
-  ctx.stroke();
-  ctx.setLineDash([]);
-
-  // Main Dark Asphalt
-  ctx.strokeStyle = '#1c1f26';
-  ctx.lineWidth = TRACK_WIDTH;
+  // Solid 3D Red/White FIA Curbs (Physical Boundary)
+  ctx.strokeStyle = '#e02419';
+  ctx.lineWidth = TRACK_HALF_WIDTH * 2 + 24;
   ctx.stroke();
 
-  // Inner racing line groove
-  ctx.strokeStyle = 'rgba(255,255,255,0.06)';
-  ctx.lineWidth = 4;
-  ctx.setLineDash([28, 38]);
+  ctx.setLineDash([34, 34]);
+  ctx.strokeStyle = '#f8f9fa';
+  ctx.lineWidth = TRACK_HALF_WIDTH * 2 + 24;
   ctx.stroke();
   ctx.setLineDash([]);
 
-  // Start / Finish Checkered Line
+  // Main Textured Dark Asphalt
+  ctx.strokeStyle = '#1b1e26';
+  ctx.lineWidth = TRACK_HALF_WIDTH * 2;
+  ctx.stroke();
+
+  // Darker Racing Groove in Center
+  ctx.strokeStyle = '#14171d';
+  ctx.lineWidth = TRACK_HALF_WIDTH * 1.15;
+  ctx.stroke();
+
+  // Subtle Apex / Center Dashed Line
+  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+  ctx.lineWidth = 3;
+  ctx.setLineDash([26, 42]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Start / Finish Checkered Line & Overhead Gantry
   const p0 = trackPoints[0];
   ctx.save();
   ctx.translate(p0.x, p0.y);
-  const sq = 14;
+  const sq = 13;
   for (let row = -1; row <= 0; row++) {
     for (let col = -8; col < 8; col++) {
       ctx.fillStyle = (row + col) % 2 === 0 ? '#ffffff' : '#111111';
@@ -656,55 +853,97 @@ function drawTrack() {
   ctx.restore();
 }
 
-function drawPorsche911GT3(car) {
+function drawScenery() {
+  scenery.forEach(item => {
+    if (item.type === 'light') {
+      // Stadium Floodlight Halo
+      const g = ctx.createRadialGradient(item.x, item.y, 4, item.x, item.y, 130);
+      g.addColorStop(0, 'rgba(255, 240, 200, 0.28)');
+      g.addColorStop(1, 'rgba(255, 240, 200, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(item.x, item.y, 130, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#fff5d6';
+      ctx.beginPath();
+      ctx.arc(item.x, item.y, 5, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      // Stylized Trackside Pine/Oak Crown
+      ctx.fillStyle = 'rgba(0,0,0,0.4)';
+      ctx.beginPath();
+      ctx.arc(item.x + 5, item.y + 6, 22, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#14291e';
+      ctx.beginPath();
+      ctx.arc(item.x, item.y, 22, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#1d3b2b';
+      ctx.beginPath();
+      ctx.arc(item.x - 4, item.y - 4, 14, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  });
+}
+
+function drawPorsche911(car) {
   ctx.save();
   ctx.translate(car.x, car.y);
   ctx.rotate(car.angle);
 
-  // Drop Shadow
-  ctx.fillStyle = 'rgba(0,0,0,0.45)';
+  // Ambient Occlusion Shadow
+  ctx.fillStyle = 'rgba(0,0,0,0.52)';
   ctx.beginPath();
-  ctx.roundRect(-28, -14, 58, 32, 10);
+  ctx.roundRect(-29, -15, 60, 34, 11);
   ctx.fill();
 
-  // Headlight Beams (Night/Sunset glow)
-  const grad = ctx.createLinearGradient(25, 0, 145, 0);
-  grad.addColorStop(0, 'rgba(220, 240, 255, 0.35)');
-  grad.addColorStop(1, 'rgba(220, 240, 255, 0)');
+  // Xenon Headlight Beams
+  const grad = ctx.createLinearGradient(24, 0, 165, 0);
+  grad.addColorStop(0, 'rgba(220, 242, 255, 0.42)');
+  grad.addColorStop(1, 'rgba(220, 242, 255, 0)');
   ctx.fillStyle = grad;
   ctx.beginPath();
   ctx.moveTo(24, -10);
-  ctx.lineTo(145, -36);
-  ctx.lineTo(145, 36);
+  ctx.lineTo(165, -42);
+  ctx.lineTo(165, 42);
   ctx.lineTo(24, 10);
   ctx.closePath();
   ctx.fill();
 
-  // Wheels
-  ctx.fillStyle = '#0d0d10';
-  ctx.fillRect(-20, -16, 12, 4);
-  ctx.fillRect(-20, 12, 12, 4);
+  // Wide Racing Tires
+  ctx.fillStyle = '#090a0d';
+  ctx.fillRect(-21, -16, 13, 4);
+  ctx.fillRect(-21, 12, 13, 4);
   ctx.fillRect(12, -15, 11, 4);
   ctx.fillRect(12, 11, 11, 4);
 
-  // Porsche 911 Widebody Silhouette
+  // Sculpted 911 Widebody
   ctx.fillStyle = car.color;
   ctx.beginPath();
-  ctx.moveTo(-26, -12);
-  ctx.quadraticCurveTo(0, -15, 22, -11);
-  ctx.quadraticCurveTo(30, 0, 22, 11);
-  ctx.quadraticCurveTo(0, 15, -26, 12);
+  ctx.moveTo(-27, -12);
+  ctx.quadraticCurveTo(0, -16, 22, -11);
+  ctx.quadraticCurveTo(31, 0, 22, 11);
+  ctx.quadraticCurveTo(0, 16, -27, 12);
   ctx.closePath();
   ctx.fill();
 
-  // Black Carbon Hood Vent (GT3 signature)
-  ctx.fillStyle = '#14161c';
+  // Specular Metallic Highlight
+  ctx.fillStyle = 'rgba(255,255,255,0.18)';
+  ctx.beginPath();
+  ctx.ellipse(3, -5, 18, 3.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Carbon Hood Vents
+  ctx.fillStyle = '#12141a';
   ctx.beginPath();
   ctx.roundRect(12, -6, 7, 12, 2);
   ctx.fill();
 
-  // Cabin & Tinted Glass
-  ctx.fillStyle = '#11141c';
+  // Tinted Glass Cabin
+  ctx.fillStyle = '#0e1118';
   ctx.beginPath();
   ctx.moveTo(-12, -9);
   ctx.quadraticCurveTo(2, -10, 11, -7);
@@ -713,23 +952,34 @@ function drawPorsche911GT3(car) {
   ctx.closePath();
   ctx.fill();
 
-  // Roof panel
+  // Roof
   ctx.fillStyle = car.color;
   ctx.beginPath();
   ctx.roundRect(-8, -7, 11, 14, 3);
   ctx.fill();
 
-  // GT3 Swan-Neck Rear Wing
-  ctx.fillStyle = '#0f1015';
-  ctx.fillRect(-30, -15, 5, 30);
-  ctx.fillStyle = car.color;
-  ctx.fillRect(-31, -16, 2, 4);
-  ctx.fillRect(-31, 12, 2, 4);
+  // Aero Package by Model (GT3 Swan-Neck, GT3 RS Giant DRS Wing, Turbo S Ducktail)
+  const spec = CAR_SPECS[car.model] || CAR_SPECS.gt3;
+  ctx.fillStyle = '#0d0e12';
+  if (spec.wing === 'drs') {
+    ctx.fillRect(-32, -17, 7, 34);
+    ctx.fillStyle = car.color;
+    ctx.fillRect(-33, -18, 3, 4);
+    ctx.fillRect(-33, 14, 3, 4);
+  } else if (spec.wing === 'swan') {
+    ctx.fillRect(-30, -15, 5, 30);
+    ctx.fillStyle = car.color;
+    ctx.fillRect(-31, -16, 2, 4);
+    ctx.fillRect(-31, 12, 2, 4);
+  } else {
+    ctx.fillStyle = car.color;
+    ctx.fillRect(-28, -12, 4, 24);
+  }
 
-  // Full-width LED Taillight Bar (992 GT3 signature)
+  // Signature 992 Full-Width LED Taillight Bar
   ctx.fillStyle = '#ff1e1e';
   ctx.shadowColor = '#ff1e1e';
-  ctx.shadowBlur = 10;
+  ctx.shadowBlur = 12;
   ctx.fillRect(-27, -11, 2.5, 22);
   ctx.shadowBlur = 0;
 
@@ -746,14 +996,12 @@ function loop(now) {
 
   updateCarPhysics(player, dt);
 
-  // Opponent dead-reckoning & particle spawn
   if (opponent && gameState === 'racing') {
     opponent.x += opponent.vx * dt;
     opponent.y += opponent.vy * dt;
     if (opponent.isDrifting) spawnTireEffects(opponent);
   }
 
-  // Send P2P state ~25 times/sec
   if (isMultiplayer && conn && conn.open && gameState === 'racing') {
     netSyncTimer += dt;
     if (netSyncTimer >= 0.04) {
@@ -769,19 +1017,19 @@ function loop(now) {
     }
   }
 
-  // Render Background & Camera
-  ctx.fillStyle = '#0d131a';
+  // Deep Turf / Night Track Background
+  ctx.fillStyle = '#0b1312';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
   ctx.save();
-  const camX = gameState === 'menu' ? 200 : player.x;
-  const camY = gameState === 'menu' ? -350 : player.y;
+  const camX = gameState === 'menu' ? 240 : player.x;
+  const camY = gameState === 'menu' ? -380 : player.y;
   ctx.translate(canvas.width / 2 - camX, canvas.height / 2 - camY);
 
-  // Subtle asphalt/grass grid
-  ctx.strokeStyle = 'rgba(255,255,255,0.03)';
+  // Subtle turf texture grid
+  ctx.strokeStyle = 'rgba(40, 90, 65, 0.08)';
   ctx.lineWidth = 1;
-  const grid = 120;
+  const grid = 110;
   const startGx = Math.floor((camX - canvas.width) / grid) * grid;
   const startGy = Math.floor((camY - canvas.height) / grid) * grid;
   for (let gx = startGx; gx < camX + canvas.width; gx += grid) {
@@ -795,33 +1043,41 @@ function loop(now) {
 
   // Skid Marks
   skidMarks.forEach(s => {
-    ctx.fillStyle = `rgba(10, 10, 12, ${s.alpha})`;
+    ctx.fillStyle = `rgba(8, 9, 11, ${s.alpha})`;
     ctx.beginPath();
     ctx.arc(s.x, s.y, 4, 0, Math.PI * 2);
     ctx.fill();
   });
 
-  // Cars
-  if (opponent) drawPorsche911GT3(opponent);
-  drawPorsche911GT3(player);
+  if (opponent) drawPorsche911(opponent);
+  drawPorsche911(player);
 
-  // Drift Tire Smoke
+  // Tire Smoke
   for (let i = particles.length - 1; i >= 0; i--) {
     const p = particles[i];
     p.x += p.vx * dt;
     p.y += p.vy * dt;
-    p.r += 18 * dt;
-    p.alpha -= 0.7 * dt;
-    if (p.alpha <= 0) {
-      particles.splice(i, 1);
-      continue;
-    }
-    ctx.fillStyle = `rgba(215, 220, 230, ${p.alpha})`;
+    p.r += 20 * dt;
+    p.alpha -= 0.72 * dt;
+    if (p.alpha <= 0) { particles.splice(i, 1); continue; }
+    ctx.fillStyle = `rgba(220, 226, 236, ${p.alpha})`;
     ctx.beginPath();
     ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
     ctx.fill();
   }
 
+  // Curb Sparks
+  for (let i = sparks.length - 1; i >= 0; i--) {
+    const sp = sparks[i];
+    sp.x += sp.vx * dt;
+    sp.y += sp.vy * dt;
+    sp.life -= dt;
+    if (sp.life <= 0) { sparks.splice(i, 1); continue; }
+    ctx.fillStyle = '#ffcc00';
+    ctx.fillRect(sp.x, sp.y, 3, 3);
+  }
+
+  drawScenery();
   ctx.restore();
 
   // Update HUD
@@ -831,6 +1087,8 @@ function loop(now) {
     const mins = Math.floor(elapsed / 60).toString().padStart(2, '0');
     const secs = (elapsed % 60).toFixed(1).padStart(4, '0');
     document.getElementById('hudTime').textContent = `${mins}:${secs}`;
+    const kmh = Math.round(Math.hypot(player.vx, player.vy) * 0.31);
+    document.getElementById('hudSpeed').textContent = kmh;
     document.getElementById('hudTotalDrift').textContent = player.driftScore + player.liveDrift;
 
     const banner = document.getElementById('driftBanner');
